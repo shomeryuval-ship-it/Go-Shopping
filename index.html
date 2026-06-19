@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<!-- saved from url=(0081)file:///C:/Users/I056310/OneDrive%20-%20SAP%20SE/Downloads/shomer-shopping_5.html -->
+<html lang="he" dir="ltr"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Shomer Shopping">
+  <meta name="theme-color" content="#1a1f2e">
+  <title>Shomer Family Shopping 🛒</title>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getDatabase, ref, onValue, set, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+    const firebaseConfig = {
+      apiKey:            "AIzaSyA4DlYtUO07wFTDkwYS_59skwRa7eCfCfI",
+      authDomain:        "shomer-shopping.firebaseapp.com",
+      databaseURL:       "https://shomer-shopping-default-rtdb.firebaseio.com",
+      projectId:         "shomer-shopping",
+      storageBucket:     "shomer-shopping.firebasestorage.app",
+      messagingSenderId: "713346111506",
+      appId:             "1:713346111506:web:e2afde52702c5e4994e0cb"
+    };
+    const app = initializeApp(firebaseConfig);
+    const db  = getDatabase(app);
+    window.__fbRef     = ref;
+    window.__fbDb      = db;
+    window.__fbOnValue = onValue;
+    window.__fbSet     = set;
+    window.__fbGet     = get;
+    window.__fbReady   = true;
+    window.dispatchEvent(new Event("fb-ready"));
+  </script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    input, textarea, button { font-family: inherit; }
+    input, textarea { -webkit-appearance: none; border-radius: 0; }
+    button { cursor: pointer; }
+
+    @keyframes fadeIn { from{opacity:0;transform:translateY(5px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes pulse  { 0%,100%{transform:scale(1)} 50%{transform:scale(1.03)} }
+    @keyframes shake  { 0%,100%{transform:translateX(0)} 25%,75%{transform:translateX(-5px)} 50%{transform:translateX(5px)} }
+    @keyframes spin   { to { transform: rotate(360deg); } }
+
+    .hb { transition: filter .18s, transform .18s; }
+    .hb:hover  { filter: brightness(1.1); transform: translateY(-1px); }
+    .hb:active { transform: scale(.97); }
+    .ub { transition: all .18s ease; }
+    .ub:hover  { filter: brightness(1.08); transform: scale(1.02); }
+    .drag-row  { cursor: grab; }
+    .drag-row:active { cursor: grabbing; }
+    .trash-zone { transition: all .2s ease; }
+    .trash-zone.hot { transform: scale(1.14); filter: drop-shadow(0 0 8px rgba(192,57,43,.5)); }
+
+    .spinner { width:32px; height:32px; border:3px solid rgba(200,200,200,.2); border-top-color:#7c6aaa; border-radius:50%; animation:spin .8s linear infinite; margin:0 auto 12px; }
+
+    /* overlay */
+    .overlay-bg  { position:fixed; inset:0; z-index:200; background:rgba(0,0,0,.5); display:flex; align-items:center; justify-content:center; padding:16px; }
+    .overlay-box { border-radius:18px; padding:22px 18px; max-width:440px; width:100%; max-height:88vh; overflow-y:auto; box-shadow:0 8px 40px rgba(0,0,0,.28); }
+
+    /* swipe row */
+    .swipe-wrap { position:relative; border-radius:13px; overflow:hidden; }
+    .swipe-bg   { position:absolute; left:0; top:0; bottom:0; width:90px; background:rgba(192,57,43,.18); display:flex; align-items:center; justify-content:center; font-size:20px; transition:opacity .15s; }
+    .swipe-inner{ position:relative; z-index:1; }
+    .swipe-confirm { position:absolute; inset:0; z-index:20; border-radius:13px; background:rgba(180,50,40,.14); border:1.5px solid rgba(192,57,43,.42); display:flex; align-items:center; justify-content:space-between; padding:0 12px; }
+
+    /* tab buttons */
+    .tab-active   { }
+    .tab-inactive { }
+
+    #app { min-height:100vh; overflow-x:hidden; transition:background .4s ease; }
+
+    /* Setup screen */
+    #setup-screen { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; background:#1a1f2e; }
+    .setup-card { background:#252d3d; border:1px solid rgba(255,255,255,.1); border-radius:20px; padding:28px 22px; max-width:480px; width:100%; color:#e8eaf0; }
+    .setup-card h1 { font-size:22px; margin-bottom:6px; }
+    .setup-card p  { font-size:13px; color:rgba(232,234,240,.55); line-height:1.6; margin-bottom:16px; }
+    .setup-step { background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.09); border-radius:12px; padding:14px; margin-bottom:12px; }
+    .setup-step h3 { font-size:13px; color:#c4b8f0; margin-bottom:8px; }
+    .setup-step p, .setup-step li { font-size:12px; color:rgba(232,234,240,.6); line-height:1.7; }
+    .setup-step ol { padding-left:16px; }
+    .setup-input { width:100%; padding:10px 12px; border-radius:9px; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.14); color:#e8eaf0; font-size:13px; outline:none; margin-top:8px; }
+    .setup-btn { width:100%; padding:12px; border-radius:11px; background:rgba(100,90,160,.55); border:1px solid rgba(150,140,210,.4); color:#c4b8f0; font-weight:800; font-size:14px; margin-top:12px; }
+    .setup-btn:hover { filter:brightness(1.1); }
+    .setup-err { color:#d94f3d; font-size:12px; margin-top:8px; text-align:center; }
+  </style>
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getDatabase, ref, onValue, set, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+    try {
+      const app = initializeApp({"apiKey":"AIzaSyA4DlYtUO07wFTDkwYS_59skwRa7eCfCfI","authDomain":"shomer-shopping.firebaseapp.com","databaseURL":"https://shomer-shopping-default-rtdb.firebaseio.com","projectId":"shomer-shopping","storageBucket":"shomer-shopping.firebasestorage.app","messagingSenderId":"713346111506","appId":"1:713346111506:web:e2afde52702c5e4994e0cb"});
+      const db = getDatabase(app);
+      window.__fbRef = ref;
+      window.__fbDb = db;
+      window.__fbOnValue = onValue;
+      window.__fbSet = set;
+      window.__fbGet = get;
+      window.__fbReady = true;
+      window.dispatchEvent(new Event("fb-ready"));
+    } catch(e) {
+      window.__fbError = e.message;
+      window.dispatchEvent(new Event("fb-error"));
+    }
+  </script></head>
+<body>
+
+<!-- Setup screen shown when Firebase is not yet configured -->
+<div id="setup-screen" style="display:none">
+  <div class="setup-card">
+    <h1>🛒 Shomer Family Shopping</h1>
+    <p>One-time setup needed — connect your free Firebase database so the whole family shares the same list in real time.</p>
+
+    <div class="setup-step">
+      <h3>Step 1 — Create a free Firebase project</h3>
+      <ol>
+        <li>Go to <b>console.firebase.google.com</b></li>
+        <li>Click <b>"Add project"</b> → name it <b>shomer-shopping</b></li>
+        <li>Disable Google Analytics → click <b>Create project</b></li>
+      </ol>
+    </div>
+
+    <div class="setup-step">
+      <h3>Step 2 — Create a Realtime Database</h3>
+      <ol>
+        <li>In the left menu click <b>Build → Realtime Database</b></li>
+        <li>Click <b>Create database</b> → choose any location → click Next</li>
+        <li>Choose <b>"Start in test mode"</b> → click Enable</li>
+      </ol>
+    </div>
+
+    <div class="setup-step">
+      <h3>Step 3 — Get your config</h3>
+      <ol>
+        <li>Click the ⚙️ gear icon → <b>Project settings</b></li>
+        <li>Scroll down to <b>"Your apps"</b> → click the <b>&lt;/&gt;</b> Web icon</li>
+        <li>Register app name → copy the <b>firebaseConfig</b> object</li>
+        <li>Paste each value into the fields below</li>
+      </ol>
+    </div>
+
+    <div class="setup-step">
+      <h3>Step 4 — Paste your Firebase config</h3>
+      <input class="setup-input" id="cfg-apiKey" placeholder="apiKey">
+      <input class="setup-input" id="cfg-authDomain" placeholder="authDomain" style="margin-top:6px">
+      <input class="setup-input" id="cfg-databaseURL" placeholder="databaseURL (ends with .firebaseio.com)" style="margin-top:6px">
+      <input class="setup-input" id="cfg-projectId" placeholder="projectId" style="margin-top:6px">
+      <input class="setup-input" id="cfg-storageBucket" placeholder="storageBucket" style="margin-top:6px">
+      <input class="setup-input" id="cfg-messagingSenderId" placeholder="messagingSenderId" style="margin-top:6px">
+      <input class="setup-input" id="cfg-appId" placeholder="appId" style="margin-top:6px">
+      <div id="setup-err" class="setup-err"></div>
+      <button class="setup-btn hb" onclick="saveConfig()">✅ Save &amp; Start App</button>
+    </div>
+
+    <p style="font-size:11px;text-align:center;margin-top:8px">Your config is saved locally on this device only. It is never sent anywhere except directly to Firebase.</p>
+  </div>
+</div>
+
+<!-- Main app -->
+<div id="app" style="display: block; background: rgb(26, 31, 46); color: rgb(232, 234, 240);">
+  <div style="position:sticky;top:0;z-index:30;padding:14px 16px 10px;text-align:center;border-bottom:1px solid rgba(255,255,255,0.09);background:rgba(15,18,28,0.9);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);">
+    <div style="font-size:20px;line-height:1;margin-bottom:2px">🛒</div>
+    <h1 style="font-size:19px;font-weight:800;color:#e8eaf0">Shomer Family Shopping</h1>
+    <p style="margin-top:2px;font-size:10px;color:rgba(232,234,240,0.45);letter-spacing:0.7px">FAMILY CART · 4 ITEMS · ARCHIVE 1</p>
+    <button onclick="S.showSettings=true;render()" style="position:absolute;top:12px;right:14px;background:none;border:none;font-size:18px;opacity:0.55;cursor:pointer;padding:4px;line-height:1">⚙️</button>
+  </div>
+    <div style="display:flex;max-width:520px;margin:10px auto 0;padding:0 14px;gap:8px">
+      <button onclick="S.tab=&#39;cart&#39;;render()" class="hb" style="flex:1;padding:9px 8px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;background:rgba(100,90,160,0.48);border:1px solid rgba(150,140,210,0.38);color:#c4b8f0">🛒 Cart</button>
+      <button onclick="S.tab=&#39;archive&#39;;render()" class="hb" style="flex:1;padding:9px 8px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;background:rgba(255,255,255,0.045);border:1px solid rgba(255,255,255,0.09);color:rgba(232,234,240,0.45)">📦 Archive (1)</button>
+    </div><div style="max-width:520px;margin:0 auto;padding:12px 14px 100px"><div style="display:flex;gap:8px;margin-bottom:12px">
+      <button onclick="S.screen=&#39;add&#39;;render()" class="hb" style="flex:1;padding:11px 10px;border-radius:11px;font-weight:700;font-size:13px;cursor:pointer;background:rgba(100,90,160,0.48);border:1px solid rgba(150,140,210,0.38);color:#c4b8f0">+ Add Product</button>
+      
+    </div><div style="display:flex;gap:5px;margin-bottom:8px;flex-wrap:wrap"><span style="padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;background:rgba(217,79,61,0.14);border:1px solid rgba(217,79,61,0.4);color:#d94f3d">🔴 Really Urgent</span><span style="padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;background:rgba(196,124,26,0.14);border:1px solid rgba(196,124,26,0.4);color:#c47c1a">🟠 Urgent</span><span style="padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;background:rgba(154,134,0,0.12);border:1px solid rgba(154,134,0,0.38);color:#9a8600">🟡 Need</span><span style="padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;background:rgba(46,139,87,0.13);border:1px solid rgba(46,139,87,0.38);color:#2e8b57">✅ Bought</span></div><p style="font-size:10px;color:rgba(232,234,240,0.45);margin-bottom:10px;text-align:center">Swipe right or drag to 🗑️ to delete · Tap ✏️ to edit</p><div style="display:flex;flex-direction:column;gap:7px">
+        <div class="swipe-wrap">
+          <div class="swipe-bg" style="opacity:0">🗑️</div>
+          <div class="swipe-inner" ontouchstart="swipeTouchStart(event,&#39;mmfblksp1lryits8q6v&#39;)" ontouchmove="swipeTouchMove(event,&#39;mmfblksp1lryits8q6v&#39;)" ontouchend="swipeTouchEnd(&#39;mmfblksp1lryits8q6v&#39;)" style="transform:translateX(0px);transition:transform 0.22s ease">
+            <div ondragstart="onDragStart(event,&#39;mmfblksp1lryits8q6v&#39;)" ondragend="onDragEnd()" style="border-radius:13px;padding:10px 11px;background:rgba(217,79,61,0.14);border:1px solid rgba(217,79,61,0.4);opacity:1;display:flex;align-items:flex-start;gap:9px;transition:opacity 0.2s;animation:fadeIn 0.25s ease;" onmouseenter="if(!isTouchDevice())this.draggable=true" onmouseleave="this.draggable=false" draggable="false">
+              <button ontouchend="event.stopPropagation();event.preventDefault();toggleBought(&#39;mmfblksp1lryits8q6v&#39;)" onclick="toggleBought(&#39;mmfblksp1lryits8q6v&#39;)" style="width:44px;height:44px;border-radius:50%;background:rgba(128,128,128,0.16);border:none;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;margin-top:-8px;margin-left:-8px;cursor:pointer;transition:all 0.2s;-webkit-tap-highlight-color:rgba(0,0,0,0)"></button>
+              <div style="flex:1;min-width:0">
+                <div style="font-weight:700;font-size:14px;color:#d94f3d;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">דובונים</div>
+                <div style="font-size:10px;color:rgba(232,234,240,0.45);margin-top:2px">🔴 Really Urgent · איתי</div>
+                
+              </div>
+              <button ontouchend="event.stopPropagation();event.preventDefault();openEdit(&#39;mmfblksp1lryits8q6v&#39;)" onclick="openEdit(&#39;mmfblksp1lryits8q6v&#39;)" style="background:none;border:none;font-size:18px;opacity:0.4;padding:8px;flex-shrink:0;cursor:pointer;-webkit-tap-highlight-color:rgba(0,0,0,0);min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center">✏️</button>
+            </div>
+          </div>
+          
+        </div>
+        <div class="swipe-wrap">
+          <div class="swipe-bg" style="opacity:0">🗑️</div>
+          <div class="swipe-inner" ontouchstart="swipeTouchStart(event,&#39;mmgktwtv3ip6crtn53h&#39;)" ontouchmove="swipeTouchMove(event,&#39;mmgktwtv3ip6crtn53h&#39;)" ontouchend="swipeTouchEnd(&#39;mmgktwtv3ip6crtn53h&#39;)" style="transform:translateX(0px);transition:transform 0.22s ease">
+            <div ondragstart="onDragStart(event,&#39;mmgktwtv3ip6crtn53h&#39;)" ondragend="onDragEnd()" style="border-radius:13px;padding:10px 11px;background:rgba(217,79,61,0.14);border:1px solid rgba(217,79,61,0.4);opacity:1;display:flex;align-items:flex-start;gap:9px;transition:opacity 0.2s;animation:fadeIn 0.25s ease;" onmouseenter="if(!isTouchDevice())this.draggable=true" onmouseleave="this.draggable=false" draggable="false">
+              <button ontouchend="event.stopPropagation();event.preventDefault();toggleBought(&#39;mmgktwtv3ip6crtn53h&#39;)" onclick="toggleBought(&#39;mmgktwtv3ip6crtn53h&#39;)" style="width:44px;height:44px;border-radius:50%;background:rgba(128,128,128,0.16);border:none;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;margin-top:-8px;margin-left:-8px;cursor:pointer;transition:all 0.2s;-webkit-tap-highlight-color:rgba(0,0,0,0)"></button>
+              <div style="flex:1;min-width:0">
+                <div style="font-weight:700;font-size:14px;color:#d94f3d;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">קטשופ היינץ</div>
+                <div style="font-size:10px;color:rgba(232,234,240,0.45);margin-top:2px">🔴 Really Urgent · Family</div>
+                
+              </div>
+              <button ontouchend="event.stopPropagation();event.preventDefault();openEdit(&#39;mmgktwtv3ip6crtn53h&#39;)" onclick="openEdit(&#39;mmgktwtv3ip6crtn53h&#39;)" style="background:none;border:none;font-size:18px;opacity:0.4;padding:8px;flex-shrink:0;cursor:pointer;-webkit-tap-highlight-color:rgba(0,0,0,0);min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center">✏️</button>
+            </div>
+          </div>
+          
+        </div>
+        <div class="swipe-wrap">
+          <div class="swipe-bg" style="opacity:0">🗑️</div>
+          <div class="swipe-inner" ontouchstart="swipeTouchStart(event,&#39;mmgkuie5mbc0btcy6eq&#39;)" ontouchmove="swipeTouchMove(event,&#39;mmgkuie5mbc0btcy6eq&#39;)" ontouchend="swipeTouchEnd(&#39;mmgkuie5mbc0btcy6eq&#39;)" style="transform:translateX(0px);transition:transform 0.22s ease">
+            <div ondragstart="onDragStart(event,&#39;mmgkuie5mbc0btcy6eq&#39;)" ondragend="onDragEnd()" style="border-radius:13px;padding:10px 11px;background:rgba(217,79,61,0.14);border:1px solid rgba(217,79,61,0.4);opacity:1;display:flex;align-items:flex-start;gap:9px;transition:opacity 0.2s;animation:fadeIn 0.25s ease;" onmouseenter="if(!isTouchDevice())this.draggable=true" onmouseleave="this.draggable=false" draggable="false">
+              <button ontouchend="event.stopPropagation();event.preventDefault();toggleBought(&#39;mmgkuie5mbc0btcy6eq&#39;)" onclick="toggleBought(&#39;mmgkuie5mbc0btcy6eq&#39;)" style="width:44px;height:44px;border-radius:50%;background:rgba(128,128,128,0.16);border:none;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;margin-top:-8px;margin-left:-8px;cursor:pointer;transition:all 0.2s;-webkit-tap-highlight-color:rgba(0,0,0,0)"></button>
+              <div style="flex:1;min-width:0">
+                <div style="font-weight:700;font-size:14px;color:#d94f3d;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">מלפפונים</div>
+                <div style="font-size:10px;color:rgba(232,234,240,0.45);margin-top:2px">🔴 Really Urgent · Family</div>
+                
+              </div>
+              <button ontouchend="event.stopPropagation();event.preventDefault();openEdit(&#39;mmgkuie5mbc0btcy6eq&#39;)" onclick="openEdit(&#39;mmgkuie5mbc0btcy6eq&#39;)" style="background:none;border:none;font-size:18px;opacity:0.4;padding:8px;flex-shrink:0;cursor:pointer;-webkit-tap-highlight-color:rgba(0,0,0,0);min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center">✏️</button>
+            </div>
+          </div>
+          
+        </div>
+        <div class="swipe-wrap">
+          <div class="swipe-bg" style="opacity:0">🗑️</div>
+          <div class="swipe-inner" ontouchstart="swipeTouchStart(event,&#39;mmfbe23lvqdwu3d8ik&#39;)" ontouchmove="swipeTouchMove(event,&#39;mmfbe23lvqdwu3d8ik&#39;)" ontouchend="swipeTouchEnd(&#39;mmfbe23lvqdwu3d8ik&#39;)" style="transform:translateX(0px);transition:transform 0.22s ease">
+            <div ondragstart="onDragStart(event,&#39;mmfbe23lvqdwu3d8ik&#39;)" ondragend="onDragEnd()" style="border-radius:13px;padding:10px 11px;background:rgba(196,124,26,0.14);border:1px solid rgba(196,124,26,0.4);opacity:1;display:flex;align-items:flex-start;gap:9px;transition:opacity 0.2s;animation:fadeIn 0.25s ease;" onmouseenter="if(!isTouchDevice())this.draggable=true" onmouseleave="this.draggable=false" draggable="true">
+              <button ontouchend="event.stopPropagation();event.preventDefault();toggleBought(&#39;mmfbe23lvqdwu3d8ik&#39;)" onclick="toggleBought(&#39;mmfbe23lvqdwu3d8ik&#39;)" style="width:44px;height:44px;border-radius:50%;background:rgba(128,128,128,0.16);border:none;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;margin-top:-8px;margin-left:-8px;cursor:pointer;transition:all 0.2s;-webkit-tap-highlight-color:rgba(0,0,0,0)"></button>
+              <div style="flex:1;min-width:0">
+                <div style="font-weight:700;font-size:14px;color:#c47c1a;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">צ׳דר</div>
+                <div style="font-size:10px;color:rgba(232,234,240,0.45);margin-top:2px">🟠 Urgent · Family</div>
+                
+              </div>
+              <button ontouchend="event.stopPropagation();event.preventDefault();openEdit(&#39;mmfbe23lvqdwu3d8ik&#39;)" onclick="openEdit(&#39;mmfbe23lvqdwu3d8ik&#39;)" style="background:none;border:none;font-size:18px;opacity:0.4;padding:8px;flex-shrink:0;cursor:pointer;-webkit-tap-highlight-color:rgba(0,0,0,0);min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center">✏️</button>
+            </div>
+          </div>
+          
+        </div></div>
+    <div style="position:fixed;bottom:20px;right:18px;z-index:40;text-align:center">
+      <div class="trash-zone" ondragover="onTrashOver(event)" ondragleave="onTrashLeave()" ondrop="onTrashDrop(event)" style="width:50px;height:50px;border-radius:50%;background:rgba(192,57,43,0.13);border:2px solid rgba(192,57,43,0.28);display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 2px 10px rgba(0,0,0,0.18)">🗑️</div>
+      <div style="font-size:8px;color:rgba(232,234,240,0.45);margin-top:2px">DRAG TO DEL</div>
+    </div></div></div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// CONFIG MANAGEMENT
+// ═══════════════════════════════════════════════════
+function getStoredConfig() {
+  try { return JSON.parse(localStorage.getItem("shomer-fb-config") || "null"); } catch { return null; }
+}
+function saveConfig() {
+  const fields = ["apiKey","authDomain","databaseURL","projectId","storageBucket","messagingSenderId","appId"];
+  const cfg = {};
+  for (const f of fields) {
+    const v = document.getElementById("cfg-" + f)?.value.trim();
+    if (!v) { document.getElementById("setup-err").textContent = "Please fill in all fields."; return; }
+    cfg[f] = v;
+  }
+  if (!cfg.databaseURL.includes("firebaseio.com")) {
+    document.getElementById("setup-err").textContent = "databaseURL should end with .firebaseio.com";
+    return;
+  }
+  localStorage.setItem("shomer-fb-config", JSON.stringify(cfg));
+  location.reload();
+}
+
+// ═══════════════════════════════════════════════════
+// THEME & URGENCY DATA
+// ═══════════════════════════════════════════════════
+const URGENCY = {
+  "Really Urgent": { color:"#d94f3d", bg:"rgba(217,79,61,0.14)",  border:"rgba(217,79,61,0.4)",  emoji:"🔴", label:"Really Urgent" },
+  "Urgent":        { color:"#c47c1a", bg:"rgba(196,124,26,0.14)", border:"rgba(196,124,26,0.4)", emoji:"🟠", label:"Urgent" },
+  "Need":          { color:"#9a8600", bg:"rgba(154,134,0,0.12)",  border:"rgba(154,134,0,0.38)", emoji:"🟡", label:"Need" },
+};
+const BOUGHT = { color:"#2e8b57", bg:"rgba(46,139,87,0.13)", border:"rgba(46,139,87,0.38)" };
+
+const THEMES = [
+  { id:"dark-slate",  label:"Dark Slate",  bg:"#1a1f2e", text:"#e8eaf0", sub:"rgba(232,234,240,0.45)", card:"rgba(255,255,255,0.045)", bdr:"rgba(255,255,255,0.09)",  inp:"rgba(255,255,255,0.07)", inpBdr:"rgba(255,255,255,0.13)", hdr:"rgba(15,18,28,0.9)",    dark:true  },
+  { id:"charcoal",    label:"Charcoal",    bg:"#1e1e1e", text:"#dcdcdc", sub:"rgba(220,220,220,0.42)", card:"rgba(255,255,255,0.045)", bdr:"rgba(255,255,255,0.08)",  inp:"rgba(255,255,255,0.07)", inpBdr:"rgba(255,255,255,0.12)", hdr:"rgba(18,18,18,0.92)",   dark:true  },
+  { id:"navy",        label:"Soft Navy",   bg:"#192035", text:"#dce4f0", sub:"rgba(220,228,240,0.44)", card:"rgba(255,255,255,0.045)", bdr:"rgba(255,255,255,0.09)",  inp:"rgba(255,255,255,0.07)", inpBdr:"rgba(255,255,255,0.13)", hdr:"rgba(14,18,32,0.92)",   dark:true  },
+  { id:"forest",      label:"Forest",      bg:"#1a2618", text:"#d8e8d0", sub:"rgba(216,232,208,0.44)", card:"rgba(255,255,255,0.045)", bdr:"rgba(255,255,255,0.09)",  inp:"rgba(255,255,255,0.07)", inpBdr:"rgba(255,255,255,0.13)", hdr:"rgba(14,20,12,0.92)",   dark:true  },
+  { id:"plum",        label:"Deep Plum",   bg:"#221628", text:"#e2d8ec", sub:"rgba(226,216,236,0.44)", card:"rgba(255,255,255,0.045)", bdr:"rgba(255,255,255,0.09)",  inp:"rgba(255,255,255,0.07)", inpBdr:"rgba(255,255,255,0.13)", hdr:"rgba(18,10,22,0.92)",   dark:true  },
+  { id:"espresso",    label:"Espresso",    bg:"#1f1510", text:"#e8ddd0", sub:"rgba(232,221,208,0.44)", card:"rgba(255,255,255,0.045)", bdr:"rgba(255,255,255,0.09)",  inp:"rgba(255,255,255,0.07)", inpBdr:"rgba(255,255,255,0.13)", hdr:"rgba(16,10,7,0.92)",    dark:true  },
+  { id:"warm-white",  label:"Warm White",  bg:"#f5f2ee", text:"#2c2825", sub:"rgba(44,40,37,0.45)",   card:"rgba(0,0,0,0.042)",       bdr:"rgba(0,0,0,0.1)",         inp:"rgba(0,0,0,0.05)",       inpBdr:"rgba(0,0,0,0.14)",       hdr:"rgba(245,242,238,0.95)",dark:false },
+  { id:"stone",       label:"Stone Grey",  bg:"#ededeb", text:"#2a2a2a", sub:"rgba(42,42,42,0.45)",   card:"rgba(0,0,0,0.042)",       bdr:"rgba(0,0,0,0.1)",         inp:"rgba(0,0,0,0.05)",       inpBdr:"rgba(0,0,0,0.14)",       hdr:"rgba(237,237,235,0.95)",dark:false },
+  { id:"mist-blue",   label:"Mist Blue",   bg:"#e8eff7", text:"#1e2d40", sub:"rgba(30,45,64,0.45)",   card:"rgba(0,0,0,0.042)",       bdr:"rgba(0,0,0,0.1)",         inp:"rgba(0,0,0,0.05)",       inpBdr:"rgba(0,0,0,0.14)",       hdr:"rgba(232,239,247,0.95)",dark:false },
+  { id:"sage",        label:"Sage Green",  bg:"#e8f0e8", text:"#1e3020", sub:"rgba(30,48,32,0.45)",   card:"rgba(0,0,0,0.042)",       bdr:"rgba(0,0,0,0.1)",         inp:"rgba(0,0,0,0.05)",       inpBdr:"rgba(0,0,0,0.14)",       hdr:"rgba(232,240,232,0.95)",dark:false },
+  { id:"blush",       label:"Blush",       bg:"#f7eef0", text:"#3a2028", sub:"rgba(58,32,40,0.45)",   card:"rgba(0,0,0,0.042)",       bdr:"rgba(0,0,0,0.1)",         inp:"rgba(0,0,0,0.05)",       inpBdr:"rgba(0,0,0,0.14)",       hdr:"rgba(247,238,240,0.95)",dark:false },
+  { id:"sand",        label:"Sand",        bg:"#f0ebe0", text:"#322c1e", sub:"rgba(50,44,30,0.45)",   card:"rgba(0,0,0,0.042)",       bdr:"rgba(0,0,0,0.1)",         inp:"rgba(0,0,0,0.05)",       inpBdr:"rgba(0,0,0,0.14)",       hdr:"rgba(240,235,224,0.95)",dark:false },
+];
+
+// ═══════════════════════════════════════════════════
+// APP STATE
+// ═══════════════════════════════════════════════════
+const S = {
+  tab: "cart",        // "cart" | "archive"
+  screen: "main",     // "main" | "add"
+  items: [],
+  archived: [],
+  loading: true,
+  themeId: localStorage.getItem("shomer-theme") || "dark-slate",
+  // add form
+  productName: "", urgency: null, addedBy: "", remarks: "", dupWarn: false,
+  // edit
+  editItem: null, editName: "", editUrgency: null, editRemarks: "", editDupWarn: false,
+  // modals
+  showClearConfirm: false, showSettings: false,
+  confirmDeleteId: null, confirmArchDelId: null,
+  // drag
+  dragId: null, trashHover: false,
+  // swipe
+  swipeOffsets: {}, swipeConfirm: {},
+};
+
+function theme() { return THEMES.find(t => t.id === S.themeId) || THEMES[0]; }
+function generateId() { return Date.now().toString(36) + Math.random().toString(36).slice(2); }
+function fmtDate(ts) { return ts ? new Date(ts).toLocaleDateString(undefined, { month:"short", day:"numeric" }) : ""; }
+
+// ═══════════════════════════════════════════════════
+// FIREBASE SYNC
+// ═══════════════════════════════════════════════════
+let fbListenerActive = false;
+
+function startFirebaseListeners() {
+  if (fbListenerActive) return;
+  fbListenerActive = true;
+  const { __fbRef: ref, __fbDb: db, __fbOnValue: onValue } = window;
+
+  onValue(ref(db, "shomer/items"), snap => {
+    S.items = snap.val() ? Object.values(snap.val()) : [];
+    S.loading = false;
+    render();
+  });
+
+  onValue(ref(db, "shomer/archived"), snap => {
+    S.archived = snap.val() ? Object.values(snap.val()) : [];
+    render();
+  });
+}
+
+async function saveItems(items) {
+  const { __fbRef: ref, __fbDb: db, __fbSet: set } = window;
+  const obj = {};
+  items.forEach(i => { obj[i.id] = i; });
+  await set(ref(db, "shomer/items"), items.length ? obj : null);
+}
+
+async function saveArchived(archived) {
+  const { __fbRef: ref, __fbDb: db, __fbSet: set } = window;
+  const obj = {};
+  archived.forEach(i => { obj[i.id] = i; });
+  await set(ref(db, "shomer/archived"), archived.length ? obj : null);
+}
+
+// ═══════════════════════════════════════════════════
+// ACTIONS
+// ═══════════════════════════════════════════════════
+function isDup(name, excludeId = null) {
+  return S.items.some(it => it.id !== excludeId && it.name.toLowerCase().trim() === name.toLowerCase().trim());
+}
+
+async function handleAdd() {
+  const name = S.productName.trim();
+  if (!name || !S.urgency) return;
+  if (isDup(name)) { S.dupWarn = true; render(); return; }
+  const item = { id:generateId(), name, urgency:S.urgency, addedBy:S.addedBy.trim()||"Family", remarks:S.remarks.trim(), bought:false, createdAt:Date.now() };
+  const updated = [item, ...S.items];
+  S.items = updated;
+  S.screen = "main"; S.tab = "cart";
+  S.productName = ""; S.urgency = null; S.addedBy = ""; S.remarks = ""; S.dupWarn = false;
+  render();
+  await saveItems(updated);
+}
+
+async function toggleBought(id) {
+  S.items = S.items.map(it => it.id === id ? {...it, bought: !it.bought} : it);
+  render();
+  await saveItems(S.items);
+}
+
+async function handleDelete(id) {
+  S.items = S.items.filter(it => it.id !== id);
+  S.confirmDeleteId = null;
+  render();
+  await saveItems(S.items);
+}
+
+async function archiveBought() {
+  const bought    = S.items.filter(it => it.bought).map(it => ({...it, archivedAt: Date.now()}));
+  const remaining = S.items.filter(it => !it.bought);
+  const newArch   = [...bought, ...S.archived];
+  S.items = remaining; S.archived = newArch;
+  S.showClearConfirm = false;
+  render();
+  await saveItems(remaining);
+  await saveArchived(newArch);
+}
+
+async function restoreFromArchive(id) {
+  const item = S.archived.find(it => it.id === id);
+  if (!item) return;
+  const {archivedAt, ...restored} = item;
+  restored.bought = false;
+  S.archived = S.archived.filter(it => it.id !== id);
+  S.items = [restored, ...S.items];
+  render();
+  await saveArchived(S.archived);
+  await saveItems(S.items);
+}
+
+async function deleteFromArchive(id) {
+  S.archived = S.archived.filter(it => it.id !== id);
+  S.confirmArchDelId = null;
+  render();
+  await saveArchived(S.archived);
+}
+
+async function saveEdit() {
+  const name = S.editName.trim();
+  if (!name || !S.editUrgency) return;
+  if (isDup(name, S.editItem.id)) { S.editDupWarn = true; render(); return; }
+  S.items = S.items.map(it => it.id === S.editItem.id ? {...it, name, urgency:S.editUrgency, remarks:S.editRemarks.trim()} : it);
+  S.editItem = null;
+  render();
+  await saveItems(S.items);
+}
+
+function applyTheme(id) {
+  S.themeId = id;
+  localStorage.setItem("shomer-theme", id);
+  render();
+}
+
+// ═══════════════════════════════════════════════════
+// SWIPE-TO-DELETE
+// ═══════════════════════════════════════════════════
+let swipeStartX = {};
+function swipeTouchStart(e, id) {
+  if (e.target.tagName === 'BUTTON') return;
+  swipeStartX[id] = e.touches[0].clientX;
+}
+function swipeTouchMove(e, id) {
+  if (swipeStartX[id] == null) return;
+  const dx = e.touches[0].clientX - swipeStartX[id];
+  if (dx > 0) { e.preventDefault(); S.swipeOffsets[id] = Math.min(dx, 90); render(); }
+}
+function swipeTouchEnd(id) {
+  if ((S.swipeOffsets[id] || 0) > 50) { S.swipeConfirm[id] = true; S.swipeOffsets[id] = 90; }
+  else { S.swipeOffsets[id] = 0; }
+  swipeStartX[id] = null;
+  render();
+}
+function swipeReset(id) { S.swipeConfirm[id] = false; S.swipeOffsets[id] = 0; render(); }
+
+// ═══════════════════════════════════════════════════
+// DRAG-TO-TRASH (desktop only — disabled on touch/iOS)
+// ═══════════════════════════════════════════════════
+const isTouchDevice = () => ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+function onDragStart(e, id) { if (isTouchDevice()) return; S.dragId = id; e.dataTransfer.effectAllowed = "move"; }
+function onDragEnd()        { S.dragId = null; S.trashHover = false; render(); }
+function onTrashOver(e)     { e.preventDefault(); if (!S.trashHover) { S.trashHover = true; render(); } }
+function onTrashLeave()     { S.trashHover = false; render(); }
+function onTrashDrop(e)     { e.preventDefault(); S.trashHover = false; if (S.dragId) { S.confirmDeleteId = S.dragId; S.dragId = null; render(); } }
+
+// ═══════════════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════════════
+function render() {
+  const T = theme();
+  const mc = T.dark ? "#e8eaf0" : "#2c2825";
+  const ms = T.dark ? "rgba(232,234,240,0.48)" : "rgba(44,40,37,0.48)";
+  const aBg  = T.dark ? "rgba(100,90,160,0.48)"  : "rgba(80,70,140,0.16)";
+  const aBdr = T.dark ? "rgba(150,140,210,0.38)" : "rgba(80,70,140,0.28)";
+  const aTxt = T.dark ? "#c4b8f0" : "#4a3d8f";
+
+  const app = document.getElementById("app");
+  app.style.background = T.bg;
+  app.style.color = T.text;
+
+  const boughtCount = S.items.filter(i => i.bought).length;
+  const sortedItems = [...S.items].sort((a,b) => {
+    if (a.bought !== b.bought) return a.bought ? 1 : -1;
+    return ({"Really Urgent":0,Urgent:1,Need:2})[a.urgency] - ({"Really Urgent":0,Urgent:1,Need:2})[b.urgency];
+  });
+  const sortedArch = [...S.archived].sort((a,b) => (b.archivedAt||0) - (a.archivedAt||0));
+
+  const inputStyle = `width:100%;padding:11px 13px;border-radius:10px;background:${T.inp};border:1px solid ${T.inpBdr};color:${T.text};font-size:14px;outline:none;font-family:inherit;`;
+  const modalInputStyle = `width:100%;padding:11px 13px;border-radius:10px;background:${T.inp};border:1px solid ${T.inpBdr};color:${mc};font-size:14px;outline:none;font-family:inherit;`;
+  const labelStyle = `display:block;font-size:11px;color:${T.sub};margin-bottom:5px;letter-spacing:0.8px;font-weight:700;`;
+
+  // ── HEADER
+  let html = `
+  <div style="position:sticky;top:0;z-index:30;padding:14px 16px 10px;text-align:center;border-bottom:1px solid ${T.bdr};background:${T.hdr};backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);">
+    <div style="font-size:20px;line-height:1;margin-bottom:2px">🛒</div>
+    <h1 style="font-size:19px;font-weight:800;color:${T.text}">Shomer Family Shopping</h1>
+    <p style="margin-top:2px;font-size:10px;color:${T.sub};letter-spacing:0.7px">FAMILY CART · ${S.items.length} ITEMS${S.archived.length > 0 ? ` · ARCHIVE ${S.archived.length}` : ""}</p>
+    <button onclick="S.showSettings=true;render()" style="position:absolute;top:12px;right:14px;background:none;border:none;font-size:18px;opacity:0.55;cursor:pointer;padding:4px;line-height:1">⚙️</button>
+  </div>`;
+
+  // ── TABS
+  if (S.screen === "main") {
+    html += `
+    <div style="display:flex;max-width:520px;margin:10px auto 0;padding:0 14px;gap:8px">
+      <button onclick="S.tab='cart';render()" class="hb" style="flex:1;padding:9px 8px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;background:${S.tab==="cart"?aBg:T.card};border:1px solid ${S.tab==="cart"?aBdr:T.bdr};color:${S.tab==="cart"?aTxt:T.sub}">🛒 Cart</button>
+      <button onclick="S.tab='archive';render()" class="hb" style="flex:1;padding:9px 8px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;background:${S.tab==="archive"?aBg:T.card};border:1px solid ${S.tab==="archive"?aBdr:T.bdr};color:${S.tab==="archive"?aTxt:T.sub}">📦 Archive${S.archived.length > 0 ? ` (${S.archived.length})` : ""}</button>
+    </div>`;
+  }
+
+  // ── CART TAB
+  if (S.screen === "main" && S.tab === "cart") {
+    html += `<div style="max-width:520px;margin:0 auto;padding:12px 14px 100px">`;
+    html += `<div style="display:flex;gap:8px;margin-bottom:12px">
+      <button onclick="S.screen='add';render()" class="hb" style="flex:1;padding:11px 10px;border-radius:11px;font-weight:700;font-size:13px;cursor:pointer;background:${aBg};border:1px solid ${aBdr};color:${aTxt}">+ Add Product</button>
+      ${boughtCount > 0 ? `<button onclick="S.showClearConfirm=true;render()" class="hb" style="padding:11px 10px;border-radius:11px;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap;background:rgba(46,139,87,0.14);border:1px solid rgba(46,139,87,0.32);color:#2e8b57">🧹 Archive Bought (${boughtCount})</button>` : ""}
+    </div>`;
+
+    // Legend
+    html += `<div style="display:flex;gap:5px;margin-bottom:8px;flex-wrap:wrap">`;
+    for (const [k,c] of Object.entries(URGENCY)) {
+      html += `<span style="padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;background:${c.bg};border:1px solid ${c.border};color:${c.color}">${c.emoji} ${c.label}</span>`;
+    }
+    html += `<span style="padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;background:${BOUGHT.bg};border:1px solid ${BOUGHT.border};color:${BOUGHT.color}">✅ Bought</span></div>`;
+    html += `<p style="font-size:10px;color:${T.sub};margin-bottom:10px;text-align:center">Swipe right or drag to 🗑️ to delete · Tap ✏️ to edit</p>`;
+
+    if (S.loading) {
+      html += `<div style="text-align:center;padding:50px 0;color:${T.sub}"><div class="spinner"></div>Loading…</div>`;
+    } else if (sortedItems.length === 0) {
+      html += `<div style="text-align:center;padding:50px 20px;color:${T.sub}"><div style="font-size:40px;margin-bottom:8px">🛒</div><p style="font-size:14px">The family cart is empty!</p></div>`;
+    } else {
+      html += `<div style="display:flex;flex-direction:column;gap:7px">`;
+      for (const item of sortedItems) {
+        const cfg = item.bought ? null : URGENCY[item.urgency];
+        const isBought = item.bought;
+        const swOff = S.swipeOffsets[item.id] || 0;
+        const swCon = S.swipeConfirm[item.id] || false;
+        const isDragging = S.dragId === item.id;
+        html += `
+        <div class="swipe-wrap">
+          <div class="swipe-bg" style="opacity:${swOff > 8 ? 1 : 0}">🗑️</div>
+          <div class="swipe-inner"
+            ontouchstart="swipeTouchStart(event,'${item.id}')"
+            ontouchmove="swipeTouchMove(event,'${item.id}')"
+            ontouchend="swipeTouchEnd('${item.id}')"
+            style="transform:translateX(${swOff}px);transition:${swOff===0||swOff===90?"transform 0.22s ease":"none"}">
+            <div ondragstart="onDragStart(event,'${item.id}')"
+              ondragend="onDragEnd()"
+              style="border-radius:13px;padding:10px 11px;background:${isBought?BOUGHT.bg:cfg.bg};border:1px solid ${isBought?BOUGHT.border:cfg.border};opacity:${isBought?0.65:isDragging?0.4:1};display:flex;align-items:flex-start;gap:9px;transition:opacity 0.2s;animation:fadeIn 0.25s ease;"
+              onmouseenter="if(!isTouchDevice())this.draggable=true" onmouseleave="this.draggable=false">
+              <button ontouchend="event.stopPropagation();event.preventDefault();toggleBought('${item.id}')" onclick="toggleBought('${item.id}')" style="width:44px;height:44px;border-radius:50%;background:${isBought?"#2e8b57":"rgba(128,128,128,0.16)"};border:none;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;margin-top:-8px;margin-left:-8px;cursor:pointer;transition:all 0.2s;-webkit-tap-highlight-color:rgba(0,0,0,0)">${isBought?"✓":""}</button>
+              <div style="flex:1;min-width:0">
+                <div style="font-weight:700;font-size:14px;color:${isBought?BOUGHT.color:cfg.color};text-decoration:${isBought?"line-through":"none"};overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(item.name)}</div>
+                <div style="font-size:10px;color:${T.sub};margin-top:2px">${isBought?"✅ Bought":`${cfg.emoji} ${cfg.label}`} · ${escHtml(item.addedBy)}</div>
+                ${item.remarks ? `<div style="font-size:11px;color:${T.sub};margin-top:4px;font-style:italic;background:${T.card};padding:3px 7px;border-radius:5px;border-left:2px solid ${isBought?BOUGHT.color:cfg.color}">💬 ${escHtml(item.remarks)}</div>` : ""}
+              </div>
+              <button ontouchend="event.stopPropagation();event.preventDefault();openEdit('${item.id}')" onclick="openEdit('${item.id}')" style="background:none;border:none;font-size:18px;opacity:0.4;padding:8px;flex-shrink:0;cursor:pointer;-webkit-tap-highlight-color:rgba(0,0,0,0);min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center">✏️</button>
+            </div>
+          </div>
+          ${swCon ? `
+          <div class="swipe-confirm">
+            <span style="font-weight:700;font-size:12px;color:#c0392b">Delete this item?</span>
+            <div style="display:flex;gap:6px">
+              <button onclick="swipeReset('${item.id}')" style="padding:5px 10px;border-radius:7px;background:rgba(120,120,120,0.15);border:1px solid rgba(120,120,120,0.25);color:inherit;cursor:pointer;font-weight:700;font-size:11px">Cancel</button>
+              <button onclick="handleDelete('${item.id}')" style="padding:5px 10px;border-radius:7px;background:#c0392b;border:none;color:#fff;cursor:pointer;font-weight:700;font-size:11px">Delete</button>
+            </div>
+          </div>` : ""}
+        </div>`;
+      }
+      html += `</div>`;
+    }
+
+    // Trash zone
+    html += `
+    <div style="position:fixed;bottom:20px;right:18px;z-index:40;text-align:center">
+      <div class="trash-zone${S.trashHover?" hot":""}"
+        ondragover="onTrashOver(event)" ondragleave="onTrashLeave()" ondrop="onTrashDrop(event)"
+        style="width:50px;height:50px;border-radius:50%;background:${S.trashHover?"rgba(192,57,43,0.26)":"rgba(192,57,43,0.13)"};border:2px solid ${S.trashHover?"rgba(192,57,43,0.65)":"rgba(192,57,43,0.28)"};display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 2px 10px rgba(0,0,0,0.18)">🗑️</div>
+      <div style="font-size:8px;color:${T.sub};margin-top:2px">DRAG TO DEL</div>
+    </div>`;
+    html += `</div>`;
+  }
+
+  // ── ARCHIVE TAB
+  if (S.screen === "main" && S.tab === "archive") {
+    html += `<div style="max-width:520px;margin:0 auto;padding:12px 14px 40px">`;
+    if (S.loading) {
+      html += `<div style="text-align:center;padding:50px 0;color:${T.sub}"><div class="spinner"></div>Loading…</div>`;
+    } else if (sortedArch.length === 0) {
+      html += `<div style="text-align:center;padding:50px 20px;color:${T.sub}">
+        <div style="font-size:40px;margin-bottom:8px">📦</div>
+        <p style="font-size:14px">Archive is empty</p>
+        <p style="font-size:12px;margin-top:4px">Archive bought items from the Cart tab to see them here.</p>
+      </div>`;
+    } else {
+      html += `<p style="font-size:10px;color:${T.sub};margin-bottom:10px;text-align:center">Tap ↩️ to restore · Tap 🗑️ to permanently delete</p>`;
+      html += `<div style="display:flex;flex-direction:column;gap:7px">`;
+      const grayText = T.dark ? "rgba(200,200,210,0.65)" : "rgba(80,80,90,0.7)";
+      const graySub  = T.dark ? "rgba(200,200,210,0.4)"  : "rgba(80,80,90,0.48)";
+      for (const item of sortedArch) {
+        html += `
+        <div style="border-radius:13px;padding:10px 11px;background:rgba(120,120,130,0.09);border:1px solid rgba(120,120,130,0.2);display:flex;align-items:flex-start;gap:9px;animation:fadeIn 0.25s ease">
+          <div style="font-size:17px;flex-shrink:0;margin-top:2px;opacity:0.55">📦</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-weight:600;font-size:14px;color:${grayText};text-decoration:line-through;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(item.name)}</div>
+            <div style="font-size:10px;color:${graySub};margin-top:2px">${URGENCY[item.urgency]?URGENCY[item.urgency].emoji+" ":""}${escHtml(item.addedBy)}${item.archivedAt?" · "+fmtDate(item.archivedAt):""}</div>
+            ${item.remarks ? `<div style="font-size:11px;color:${graySub};margin-top:4px;font-style:italic;background:rgba(120,120,130,0.07);padding:3px 7px;border-radius:5px;border-left:2px solid rgba(120,120,130,0.3)">💬 ${escHtml(item.remarks)}</div>` : ""}
+          </div>
+          <div style="display:flex;flex-direction:column;gap:5px;flex-shrink:0">
+            <button onclick="restoreFromArchive('${item.id}')" style="background:rgba(46,139,87,0.14);border:1px solid rgba(46,139,87,0.32);color:#2e8b57;border-radius:7px;padding:5px 9px;font-size:13px;font-weight:700;cursor:pointer" title="Restore to cart">↩️</button>
+            <button onclick="S.confirmArchDelId='${item.id}';render()" style="background:rgba(192,57,43,0.12);border:1px solid rgba(192,57,43,0.3);color:#c0392b;border-radius:7px;padding:5px 9px;font-size:13px;font-weight:700;cursor:pointer" title="Delete permanently">🗑️</button>
+          </div>
+        </div>`;
+      }
+      html += `</div>`;
+    }
+    html += `</div>`;
+  }
+
+  // ── ADD SCREEN
+  if (S.screen === "add") {
+    html += `<div style="max-width:520px;margin:0 auto;padding:16px 14px 50px">
+      <button onclick="S.screen='main';render()" style="background:${T.card};border:1px solid ${T.bdr};color:${T.text};border-radius:9px;padding:6px 13px;font-size:13px;margin-bottom:14px;cursor:pointer">← Back</button>
+      <h2 style="font-size:18px;font-weight:800;margin-bottom:14px;color:${T.text}">Add New Product</h2>`;
+
+    if (S.dupWarn) {
+      html += `<div style="background:rgba(196,124,26,0.12);border:1px solid rgba(196,124,26,0.38);border-radius:10px;padding:9px 12px;margin-bottom:12px;display:flex;align-items:flex-start;gap:8px;animation:shake 0.4s ease">
+        <span>⚠️</span>
+        <div style="flex:1"><div style="font-weight:700;color:#c47c1a;font-size:13px">Already in the cart!</div><div style="font-size:11px;color:${T.sub};margin-top:2px">"${escHtml(S.productName)}" is already on the list.</div></div>
+        <button onclick="S.dupWarn=false;render()" style="background:none;border:none;color:${T.sub};font-size:15px;padding:0;cursor:pointer;line-height:1">×</button>
+      </div>`;
+    }
+
+    html += `
+      <div style="margin-bottom:11px"><label style="${labelStyle}">PRODUCT NAME *</label>
+        <input id="inp-name" value="${escAttr(S.productName)}" oninput="S.productName=this.value;S.dupWarn=false;renderAddBtn()" placeholder="e.g. Milk, Bread, Eggs…" style="${inputStyle}" /></div>
+      <div style="margin-bottom:11px"><label style="${labelStyle}">YOUR NAME (optional)</label>
+        <input id="inp-by" value="${escAttr(S.addedBy)}" oninput="S.addedBy=this.value" placeholder="e.g. Mom, Dad, Yoni…" style="${inputStyle}" /></div>
+      <div style="margin-bottom:11px"><label style="${labelStyle}">REMARKS (optional)</label>
+        <textarea id="inp-remarks" oninput="S.remarks=this.value" placeholder="e.g. Fat-free, 2 packs…" rows="2" style="${inputStyle}resize:vertical;min-height:56px;">${escHtml(S.remarks)}</textarea></div>
+      <div style="margin-bottom:20px"><label style="${labelStyle}">URGENCY LEVEL *</label>
+        <div style="display:flex;flex-direction:column;gap:7px">`;
+
+    for (const [key,cfg] of Object.entries(URGENCY)) {
+      const sel = S.urgency === key;
+      html += `<button onclick="S.urgency='${key}';renderAddBtn()" class="ub"
+        style="padding:11px 13px;border-radius:10px;text-align:left;cursor:pointer;background:${sel?cfg.bg:T.card};border:1.5px solid ${sel?cfg.color:T.bdr};color:${sel?cfg.color:T.sub};display:flex;align-items:center;gap:10px">
+        <span style="font-size:20px">${cfg.emoji}</span>
+        <div><div style="font-weight:700;font-size:13px">${cfg.label}</div><div style="font-size:11px;opacity:0.7;margin-top:1px">${key==="Really Urgent"?"Buy this TODAY":key==="Urgent"?"Buy very soon":"We'll need it soon"}</div></div>
+        ${sel?`<span style="margin-left:auto;font-size:15px">✓</span>`:""}
+      </button>`;
+    }
+
+    const canAdd = S.productName.trim() && S.urgency;
+    html += `</div></div>
+      <button id="add-btn" onclick="handleAdd()" style="width:100%;padding:13px;border-radius:11px;font-weight:800;font-size:15px;cursor:${canAdd?"pointer":"not-allowed"};background:${canAdd?aBg:T.card};border:1px solid ${canAdd?aBdr:T.bdr};color:${canAdd?aTxt:T.sub};opacity:${canAdd?1:0.6}">
+        ${canAdd?"Add to Family Cart 🛒":"Fill in name & urgency to add"}
+      </button>
+    </div>`;
+  }
+
+  // ── MODALS
+  const modalBg   = T.dark ? "#252d3d" : "#ffffff";
+
+  // Edit modal
+  if (S.editItem) {
+    const canSave = S.editName.trim() && S.editUrgency;
+    html += `<div class="overlay-bg" onclick="if(event.target===this){S.editItem=null;render()}">
+      <div class="overlay-box" style="background:${modalBg};border:1px solid ${T.bdr};color:${mc}">
+        <h3 style="margin:0 0 14px;font-size:16px;font-weight:800">✏️ Edit Product</h3>
+        ${S.editDupWarn ? `<div style="background:rgba(196,124,26,0.12);border:1px solid rgba(196,124,26,0.38);border-radius:9px;padding:8px 12px;margin-bottom:10px;font-size:12px;color:#c47c1a;font-weight:700;animation:shake 0.4s ease">⚠️ This name already exists in the list!</div>` : ""}
+        <div style="margin-bottom:10px"><label style="${labelStyle}color:${ms};">PRODUCT NAME</label>
+          <input value="${escAttr(S.editName)}" oninput="S.editName=this.value;S.editDupWarn=false;render()" style="${modalInputStyle}" /></div>
+        <div style="margin-bottom:10px"><label style="${labelStyle}color:${ms};">REMARKS</label>
+          <textarea oninput="S.editRemarks=this.value" rows="2" style="${modalInputStyle}resize:vertical;min-height:52px;">${escHtml(S.editRemarks)}</textarea></div>
+        <div style="margin-bottom:16px"><label style="${labelStyle}color:${ms};">URGENCY</label>
+          <div style="display:flex;gap:6px">`;
+    for (const [key,cfg] of Object.entries(URGENCY)) {
+      const sel = S.editUrgency === key;
+      html += `<button onclick="S.editUrgency='${key}';render()" class="ub" style="flex:1;padding:8px 4px;border-radius:9px;border:1.5px solid ${sel?cfg.color:T.bdr};background:${sel?cfg.bg:T.card};font-size:19px;text-align:center;cursor:pointer">${cfg.emoji}</button>`;
+    }
+    html += `</div>
+          <div style="text-align:center;margin-top:4px;font-size:11px;font-weight:600;color:${S.editUrgency?URGENCY[S.editUrgency]?.color:ms}">${S.editUrgency||"Select urgency"}</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button onclick="S.editItem=null;S.editDupWarn=false;render()" style="flex:1;padding:10px;border-radius:9px;background:${T.card};border:1px solid ${T.bdr};color:${mc};font-weight:700;font-size:13px;cursor:pointer">Cancel</button>
+          <button onclick="saveEdit()" class="hb" style="flex:1;padding:10px;border-radius:9px;background:${canSave?aBg:T.card};border:1px solid ${canSave?aBdr:T.bdr};color:${canSave?aTxt:ms};font-weight:700;font-size:13px;cursor:pointer">Save</button>
+        </div>
+      </div></div>`;
+  }
+
+  // Confirm delete from cart
+  if (S.confirmDeleteId) {
+    const item = S.items.find(i => i.id === S.confirmDeleteId);
+    html += `<div class="overlay-bg">
+      <div class="overlay-box" style="background:${modalBg};border:1px solid ${T.bdr};color:${mc};text-align:center">
+        <div style="font-size:34px;margin-bottom:7px">🗑️</div>
+        <h3 style="margin:0 0 6px;font-size:16px;font-weight:800">Delete this item?</h3>
+        <p style="color:${ms};font-size:13px;margin-bottom:16px">"${escHtml(item?.name||"")}" will be permanently removed.</p>
+        <div style="display:flex;gap:8px">
+          <button onclick="S.confirmDeleteId=null;render()" style="flex:1;padding:10px;border-radius:9px;background:${T.card};border:1px solid ${T.bdr};color:${mc};font-weight:700;cursor:pointer">Cancel</button>
+          <button onclick="handleDelete('${S.confirmDeleteId}')" class="hb" style="flex:1;padding:10px;border-radius:9px;background:rgba(192,57,43,0.16);border:1px solid rgba(192,57,43,0.38);color:#c0392b;font-weight:700;cursor:pointer">Delete</button>
+        </div>
+      </div></div>`;
+  }
+
+  // Confirm delete from archive
+  if (S.confirmArchDelId) {
+    const item = S.archived.find(i => i.id === S.confirmArchDelId);
+    html += `<div class="overlay-bg">
+      <div class="overlay-box" style="background:${modalBg};border:1px solid ${T.bdr};color:${mc};text-align:center">
+        <div style="font-size:34px;margin-bottom:7px">🗑️</div>
+        <h3 style="margin:0 0 6px;font-size:16px;font-weight:800">Delete from Archive?</h3>
+        <p style="color:${ms};font-size:13px;margin-bottom:16px">"${escHtml(item?.name||"")}" will be permanently deleted.</p>
+        <div style="display:flex;gap:8px">
+          <button onclick="S.confirmArchDelId=null;render()" style="flex:1;padding:10px;border-radius:9px;background:${T.card};border:1px solid ${T.bdr};color:${mc};font-weight:700;cursor:pointer">Cancel</button>
+          <button onclick="deleteFromArchive('${S.confirmArchDelId}')" class="hb" style="flex:1;padding:10px;border-radius:9px;background:rgba(192,57,43,0.16);border:1px solid rgba(192,57,43,0.38);color:#c0392b;font-weight:700;cursor:pointer">Delete</button>
+        </div>
+      </div></div>`;
+  }
+
+  // Settings
+  if (S.showSettings) {
+    html += `<div class="overlay-bg" onclick="if(event.target===this){S.showSettings=false;render()}">
+      <div class="overlay-box" style="background:${modalBg};border:1px solid ${T.bdr};color:${mc}">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+          <h3 style="font-size:16px;font-weight:800">⚙️ Settings</h3>
+          <button onclick="S.showSettings=false;render()" style="background:none;border:none;font-size:19px;color:${ms};cursor:pointer;line-height:1;padding:2px">×</button>
+        </div>
+        <div style="padding:11px 12px;border-radius:10px;background:${aBg};border:1px solid ${aBdr};margin-bottom:14px">
+          <div style="font-size:12px;font-weight:700;color:${aTxt};margin-bottom:5px">📲 Add to Home Screen</div>
+          <div style="font-size:11px;color:${ms};line-height:1.6">
+            <div><b style="color:${mc}">iOS Safari:</b> Share → "Add to Home Screen"</div>
+            <div><b style="color:${mc}">Android Chrome:</b> Menu ⋮ → "Add to Home Screen"</div>
+          </div>
+        </div>
+        <label style="${labelStyle}color:${ms};">BACKGROUND THEME</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:14px">`;
+    for (const t of THEMES) {
+      const sel = S.themeId === t.id;
+      html += `<button onclick="applyTheme('${t.id}')" style="padding:7px 5px;border-radius:8px;border:2px solid ${sel?"#7c6aaa":"transparent"};background:${t.bg};box-shadow:${sel?"0 0 9px rgba(124,106,170,0.4)":"none"};position:relative;min-height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer">
+        <span style="font-size:10px;font-weight:700;color:${t.dark?"rgba(240,240,240,0.9)":"rgba(30,30,30,0.85)"};background:${t.dark?"rgba(0,0,0,0.35)":"rgba(255,255,255,0.6)"};padding:2px 5px;border-radius:4px;line-height:1.3;text-align:center">${t.label}</span>
+        ${sel?`<span style="position:absolute;top:2px;right:4px;font-size:9px;color:${t.dark?"#c4b8f0":"#7c6aaa"}">✓</span>`:""}
+      </button>`;
+    }
+    html += `</div>
+        <div style="padding:11px 12px;border-radius:10px;background:${T.card};border:1px solid ${T.bdr}">
+          <div style="font-size:12px;font-weight:700;margin-bottom:5px;color:${mc}">📊 Stats</div>
+          <div style="display:flex;gap:14px;flex-wrap:wrap">
+            <span style="font-size:11px;color:${ms}">Cart: <b style="color:${mc}">${S.items.length}</b></span>
+            <span style="font-size:11px;color:${ms}">Bought: <b style="color:#2e8b57">${boughtCount}</b></span>
+            <span style="font-size:11px;color:${ms}">Archive: <b style="color:${mc}">${S.archived.length}</b></span>
+          </div>
+        </div>
+      </div></div>`;
+  }
+
+  // Archive confirm
+  if (S.showClearConfirm) {
+    html += `<div class="overlay-bg">
+      <div class="overlay-box" style="background:${modalBg};border:1px solid ${T.bdr};color:${mc};text-align:center">
+        <div style="font-size:34px;margin-bottom:7px">📦</div>
+        <h3 style="margin:0 0 6px;font-size:16px;font-weight:800">Move to Archive?</h3>
+        <p style="color:${ms};font-size:13px;margin-bottom:16px">${boughtCount} bought item${boughtCount>1?"s":""} will move to Archive. You can restore them anytime.</p>
+        <div style="display:flex;gap:8px">
+          <button onclick="S.showClearConfirm=false;render()" style="flex:1;padding:10px;border-radius:9px;background:${T.card};border:1px solid ${T.bdr};color:${mc};font-weight:700;cursor:pointer">Cancel</button>
+          <button onclick="archiveBought()" class="hb" style="flex:1;padding:10px;border-radius:9px;background:rgba(46,139,87,0.18);border:1px solid rgba(46,139,87,0.38);color:#2e8b57;font-weight:700;cursor:pointer">Archive</button>
+        </div>
+      </div></div>`;
+  }
+
+  app.innerHTML = html;
+}
+
+function renderAddBtn() {
+  const canAdd = S.productName.trim() && S.urgency;
+  const T = theme();
+  const aBg  = T.dark ? "rgba(100,90,160,0.48)"  : "rgba(80,70,140,0.16)";
+  const aBdr = T.dark ? "rgba(150,140,210,0.38)" : "rgba(80,70,140,0.28)";
+  const aTxt = T.dark ? "#c4b8f0" : "#4a3d8f";
+  const btn = document.getElementById("add-btn");
+  if (!btn) return;
+  btn.style.background = canAdd ? aBg : T.card;
+  btn.style.border     = `1px solid ${canAdd ? aBdr : T.bdr}`;
+  btn.style.color      = canAdd ? aTxt : T.sub;
+  btn.style.opacity    = canAdd ? "1" : "0.6";
+  btn.textContent      = canAdd ? "Add to Family Cart 🛒" : "Fill in name & urgency to add";
+}
+
+function openEdit(id) {
+  const item = S.items.find(i => i.id === id);
+  if (!item) return;
+  S.editItem = item; S.editName = item.name; S.editUrgency = item.urgency; S.editRemarks = item.remarks || ""; S.editDupWarn = false;
+  render();
+}
+
+function escHtml(s) {
+  return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function escAttr(s) { return escHtml(s); }
+
+// ═══════════════════════════════════════════════════
+// BOOT
+// ═══════════════════════════════════════════════════
+function boot() {
+  // Check if Firebase config is pre-baked in the HTML (filled in by developer)
+  const prebuilt = (typeof window.__fbReady !== "undefined");
+
+  if (prebuilt) {
+    // Config already in the script — start immediately
+    document.getElementById("setup-screen").style.display = "none";
+    document.getElementById("app").style.display = "block";
+    startFirebaseListeners();
+    render();
+    return;
+  }
+
+  // Check for saved config in localStorage
+  const cfg = getStoredConfig();
+  if (cfg) {
+    // Dynamically load Firebase with saved config
+    loadFirebaseWithConfig(cfg);
+    return;
+  }
+
+  // No config — show setup screen
+  document.getElementById("setup-screen").style.display = "flex";
+}
+
+function loadFirebaseWithConfig(cfg) {
+  // Create a script that imports Firebase with the user's config
+  const script = document.createElement("script");
+  script.type = "module";
+  script.textContent = `
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getDatabase, ref, onValue, set, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+    try {
+      const app = initializeApp(${JSON.stringify(cfg)});
+      const db = getDatabase(app);
+      window.__fbRef = ref;
+      window.__fbDb = db;
+      window.__fbOnValue = onValue;
+      window.__fbSet = set;
+      window.__fbGet = get;
+      window.__fbReady = true;
+      window.dispatchEvent(new Event("fb-ready"));
+    } catch(e) {
+      window.__fbError = e.message;
+      window.dispatchEvent(new Event("fb-error"));
+    }
+  `;
+  document.head.appendChild(script);
+
+  window.addEventListener("fb-ready", () => {
+    document.getElementById("setup-screen").style.display = "none";
+    document.getElementById("app").style.display = "block";
+    startFirebaseListeners();
+    render();
+  }, { once: true });
+
+  window.addEventListener("fb-error", () => {
+    localStorage.removeItem("shomer-fb-config"); // clear bad config
+    document.getElementById("setup-err").textContent = "Firebase connection failed: " + (window.__fbError || "unknown error");
+    document.getElementById("setup-screen").style.display = "flex";
+  }, { once: true });
+}
+
+// If Firebase already loaded (config baked in), start immediately
+if (window.__fbReady) {
+  document.getElementById("setup-screen").style.display = "none";
+  document.getElementById("app").style.display = "block";
+  startFirebaseListeners();
+  render();
+} else {
+  window.addEventListener("fb-ready", () => {
+    document.getElementById("setup-screen").style.display = "none";
+    document.getElementById("app").style.display = "block";
+    startFirebaseListeners();
+    render();
+  }, { once: true });
+  boot();
+}
+</script>
+
+<!--
+╔══════════════════════════════════════════════════════════╗
+║           DEPLOYMENT GUIDE — READ THIS FIRST            ║
+╠══════════════════════════════════════════════════════════╣
+║                                                          ║
+║  STEP 1 — Create a free Firebase project                 ║
+║  ─────────────────────────────────────────               ║
+║  1. Go to: console.firebase.google.com                   ║
+║  2. Click "Add project" → name it "shomer-shopping"      ║
+║  3. Disable Google Analytics → Create project            ║
+║                                                          ║
+║  STEP 2 — Create a Realtime Database                     ║
+║  ─────────────────────────────────────────               ║
+║  1. Left menu → Build → Realtime Database                ║
+║  2. Click "Create database"                              ║
+║  3. Choose any location → Next                           ║
+║  4. Choose "Start in test mode" → Enable                 ║
+║                                                          ║
+║  STEP 3 — Get your web config                            ║
+║  ─────────────────────────────────────────               ║
+║  1. Click ⚙️ gear → Project settings                     ║
+║  2. Scroll to "Your apps" → click </> Web icon           ║
+║  3. Register app name → copy the firebaseConfig object   ║
+║                                                          ║
+║  STEP 4 — Add config to this file (optional)             ║
+║  ─────────────────────────────────────────               ║
+║  Find the firebaseConfig object near the top of          ║
+║  this file and replace each PASTE_YOUR_xxx_HERE          ║
+║  value with your real values.                            ║
+║                                                          ║
+║  OR — just open the HTML file in a browser and           ║
+║  enter the config through the setup screen!              ║
+║                                                          ║
+║  STEP 5 — Host on Netlify (free forever)                 ║
+║  ─────────────────────────────────────────               ║
+║  1. Go to: app.netlify.com                               ║
+║  2. Drag and drop this HTML file onto the page           ║
+║  3. You get a free link like shomer-abc123.netlify.app   ║
+║  4. Share that link with your whole family!              ║
+║                                                          ║
+║  Everyone who opens the link sees the SAME list          ║
+║  in real time. No account needed to use the app.         ║
+╚══════════════════════════════════════════════════════════╝
+-->
+
+
+</body></html>
